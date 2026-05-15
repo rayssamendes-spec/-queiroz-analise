@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Otimizador de Criativos Queiroz - Professional Polish</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        
+        :root {
+            --bg: #0a0a0a;
+            --surface: #141414;
+            --surface-alt: #1e1e1e;
+            --border: #333333;
+            --text: #e0e0e0;
+            --text-dim: #888888;
+            --accent: #ffffff;
+            --red: #ff4444;
+            --yellow: #ffcc00;
+            --green: #00cc66;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .polish-border { border-color: var(--border); }
+        .text-polish-dim { color: var(--text-dim); }
+        
+        input, textarea {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: inherit;
+        }
+
+        .btn-polish {
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-polish:hover { background: var(--surface-alt); }
+        .btn-active { background: var(--red); color: white; border-color: var(--red); }
+        .btn-active:hover { background: #e63e3e; }
+
+        .metric-input {
+            background: var(--surface-alt);
+            border-radius: 4px;
+            width: 60px;
+            padding: 4px;
+            text-align: center;
+            font-size: 13px;
+        }
+        
+        .metric-input:disabled {
+            background: transparent;
+        }
+
+        .diag-card {
+            background: var(--surface-alt);
+            border-left: 4px solid var(--border);
+            padding: 16px;
+            transition: all 0.3s;
+        }
+
+        .diag-card.good { border-left-color: var(--green); }
+        .diag-card.warn { border-left-color: var(--yellow); }
+        .diag-card.bad { border-left-color: var(--red); }
+
+        /* Custom spacing to match the Professional Polish request exactly */
+        .wrapper { max-width: 1400px; margin: 0 auto; px: 40px; }
+        
+        .glass-modal {
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(8px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="border-b border-[#333333] sticky top-0 bg-[#0a0a0a] z-40">
+        <div class="max-w-[1400px] mx-auto px-10 h-24 flex items-center justify-between">
+            <div class="flex-1">
+                <input type="text" id="main-headline" class="w-full text-2xl font-bold tracking-tight text-white uppercase placeholder:text-[#1e1e1e]" value="OTIMIZAÇÃO DE CRIATIVOS - QUEIROZ" readonly>
+                <div class="flex gap-6 mt-1 text-[11px] text-[#888888] font-bold uppercase tracking-widest">
+                    <span>CAMPANHA: <input type="text" id="main-campaign" class="w-40" value="CAMPANHA PRINCIPAL" readonly></span>
+                    <span>DATA: <input type="text" id="main-date" class="w-24 border-none" value="29/04/2026" readonly></span>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <button onclick="copyShareLink()" class="btn-polish">
+                    <i data-lucide="copy" class="w-3 h-3"></i> <span>Compartilhar</span>
+                </button>
+                <button id="lockBtn" onclick="toggleEdit()" class="btn-polish">
+                    <i data-lucide="lock" class="w-3 h-3"></i> <span>Ativar Edição</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="max-w-[1400px] mx-auto px-10 py-10 space-y-12">
+        <!-- Metas de Referência -->
+        <div class="grid grid-cols-3 gap-6 bg-[#141414] border border-[#333333] p-8 rounded-lg shadow-2xl">
+            <div class="text-center space-y-2 border-r border-[#333333]">
+                <div class="text-xs text-[#888888] uppercase tracking-widest font-black">Meta Hook Rate</div>
+                <div class="text-4xl font-black text-white tracking-tighter">&gt; 25%</div>
+            </div>
+            <div class="text-center space-y-2 border-r border-[#333333]">
+                <div class="text-xs text-[#888888] uppercase tracking-widest font-black">Meta Hold Rate</div>
+                <div class="text-4xl font-black text-white tracking-tighter">&gt; 6%</div>
+            </div>
+            <div class="text-center space-y-2">
+                <div class="text-xs text-[#888888] uppercase tracking-widest font-black">Meta CTR (Cliques)</div>
+                <div class="text-4xl font-black text-white tracking-tighter">&gt; 1%</div>
+            </div>
+        </div>
+
+        <div id="sections-container" class="space-y-24">
+            <!-- Campaign sections will be rendered here -->
+        </div>
+    </main>
+
+    <!-- Password Modal -->
+    <div id="passwordModal" class="fixed inset-0 glass-modal z-50 hidden flex items-center justify-center p-6">
+        <div class="bg-[#141414] border border-[#333333] rounded-lg p-10 w-full max-w-sm space-y-8">
+            <div class="text-center">
+                <h2 class="text-xl font-bold uppercase tracking-[2px]">Acesso Restrito</h2>
+                <p class="text-[11px] text-[#888888] font-medium uppercase mt-2">Senha para edição</p>
+            </div>
+            <div class="space-y-4">
+                <input type="password" id="passwordInput" placeholder="••••" class="w-full bg-[#1e1e1e] border border-[#333333] rounded px-4 py-4 text-center text-2xl tracking-[1em]">
+                <div class="flex gap-2">
+                    <button onclick="closeModal()" class="flex-1 py-3 text-[10px] uppercase font-bold text-[#888888]">Cancelar</button>
+                    <button onclick="verifyPassword()" class="flex-1 bg-white text-black py-3 rounded font-bold text-[10px] uppercase">Liberar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- State Management ---
+        const MASTER_PASSWORD = "1234";
+        let state = {
+            sections: [
+                {
+                    id: "section-thiago-15-05",
+                    headline: "MV [FAST TRAFFIC][PRÉ ESCALA] [15/05/2026] [THIAGO]",
+                    campaign: "FAST TRAFFIC",
+                    date: "15/05/2026",
+                    creatives: [
+                        {
+                            id: "c-thiago-c",
+                            name: "ADV 03 #THIAGO C",
+                            campaignName: "FAST TRAFFIC",
+                            url: "https://www.facebook.com/reel/1846010926095653",
+                            metrics: {
+                                today: { hook: "26,45%", hold: "3,07%", ctr: "1,41%" },
+                                yesterday: { hook: "28,05%", hold: "3,66%", ctr: "1,60%" },
+                                threeDays: { hook: "28,09%", hold: "3,46%", ctr: "1,58%" },
+                                sevenDays: { hook: "27,16%", hold: "3,10%", ctr: "1,22%" }
+                            },
+                            customDirection: `1. DIAGNÓSTICO GERAL: MEDIANO
+Por quê: Hook (26,45%) e CTR (1,41%) estão acima das metas, mas a retenção (Hold 3,07%) é o ponto fraco, estando abaixo dos 6%.
+
+2. ANÁLISE TÉCNICA:
+- Gancho: Eficiente, conseguindo prender a atenção inicial acima da meta de 25%.
+- Retenção: O corpo do vídeo está perdendo quase todo o público. Ritmo pode estar monótono.
+- CTR: Saudável. Quando chegam ao final, as pessoas clicam.
+
+3. DIRETRIZES:
+- Inserir quebras de padrão (zooms, cortes, B-rolls) a cada 1.5 - 2 segundos no meio do vídeo.
+- Manter o gancho e o CTA que estão performando bem.`
+                        }
+                    ]
+                },
+                {
+                    id: "section-fernanda-14-05",
+                    headline: "MV [FORMULÁRIO NATIVO][PRÉ ESCALA] [14/05/2026] [FERNANDA]",
+                    campaign: "FORMULÁRIO NATIVO",
+                    date: "14/05/2026",
+                    creatives: [
+                        {
+                            id: "c-fernanda-01",
+                            name: "ADV 01 #FERNANDA",
+                            campaignName: "FORMULÁRIO NATIVO",
+                            url: "https://www.facebook.com/reel/4210605675896599",
+                            metrics: {
+                                today: { hook: "30,52%", hold: "1,01%", ctr: "3,38%" },
+                                yesterday: { hook: "27,54%", hold: "1,29%", ctr: "2,51%" },
+                                threeDays: { hook: "-%", hold: "-%", ctr: "-%" },
+                                sevenDays: { hook: "-%", hold: "-%", ctr: "-%" }
+                            },
+                        customDirection: `1. DIAGNÓSTICO GERAL: ALERTA (RETENÇÃO CRÍTICA)
+Por quê: CTR (3,38%) e Hook (30,52%) são excepcionais, mas a retenção de 1% indica que as pessoas saem quase instantaneamente após o gancho.
+
+2. ANÁLISE TÉCNICA:
+- Gancho: Muito forte, atraindo o público certo.
+- Retenção: Crítica. O conteúdo logo após os 3 primeiros segundos não sustenta a atenção.
+- CTR: Altíssimo. A oferta no final (para quem chega lá) é irresistível.
+
+3. DIRETRIZES:
+- Urgente: Revisar o conteúdo imediatamente após o gancho. 
+- Adicionar elementos de curiosidade no meio para "puxar" o público até o CTA.
+- Testar uma version com edição muito mais dinâmica no corpo.`
+                        }
+                    ]
+                },
+                {
+                    id: "section-anderson-14-05",
+                    headline: "MV [FORMULÁRIO NATIVO][PRÉ ESCALA] [14/05/2026] [ANDERSON]",
+                    campaign: "FORMULÁRIO NATIVO",
+                    date: "14/05/2026",
+                    creatives: [
+                        {
+                            id: "c-anderson-01",
+                            name: "ADV 01 #ANDERSON",
+                            campaignName: "FORMULÁRIO NATIVO",
+                            url: "https://www.facebook.com/reel/1510785050757193",
+                            metrics: {
+                                today: { hook: "31,14%", hold: "0,59%", ctr: "4,39%" },
+                                yesterday: { hook: "24,52%", hold: "1,25%", ctr: "2,23%" },
+                                threeDays: { hook: "-%", hold: "-%", ctr: "-%" },
+                                sevenDays: { hook: "-%", hold: "-%", ctr: "-%" }
+                            },
+                            customDirection: `1. DIAGNÓSTICO GERAL: ALERTA (RETENÇÃO INEXISTENTE)
+Por quê: CTR ABSURDO (4,39%) e Hook muito bom (31%). Porém, a retenção de 0,59% é uma das mais baixas registradas.
+
+2. ANÁLISE TÉCNICA:
+- Gancho: Perfeito.
+- Retenção: Quase nula. O público descarta o vídeo imediatamente.
+- CTR: Quem vê o vídeo até o fim clica com certeza, mas quase ninguém vê.
+
+3. DIRETRIZES:
+- Manter o gancho a qualquer custo (ele é um ímã de cliques).
+- Refazer totalmente o corpo do vídeo. O assunto abordado logo após o gancho está fazendo as pessoas desistirem do vídeo.`
+                        }
+                    ]
+                }
+            ]
+        };
+        let isLocked = true;
+
+        // --- Core Functions ---
+        function createCreative(index) {
+            return {
+                id: Date.now() + index,
+                name: `ANÚNCIO #${index + 1}`,
+                campaignName: "CAMPANHA PADRÃO",
+                url: "",
+                metrics: {
+                    today: { hook: "0", hold: "0", ctr: "0" },
+                    yesterday: { hook: "0", hold: "0", ctr: "0" },
+                    threeDays: { hook: "0", hold: "0", ctr: "0" },
+                    sevenDays: { hook: "0", hold: "0", ctr: "0" }
+                },
+                customDirection: ""
+            };
+        }
+
+        function toggleEdit() {
+            if (isLocked) {
+                document.getElementById('passwordModal').classList.remove('hidden');
+            } else {
+                isLocked = true;
+                updateAppUI();
+            }
+        }
+
+        function verifyPassword() {
+            const input = document.getElementById('passwordInput').value;
+            if (input === MASTER_PASSWORD) {
+                isLocked = false;
+                closeModal();
+                updateAppUI();
+            } else {
+                alert('Senha incorreta.');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('passwordModal').classList.add('hidden');
+            document.getElementById('passwordInput').value = '';
+        }
+
+        function updateAppUI() {
+            const lockBtn = document.getElementById('lockBtn');
+            lockBtn.innerHTML = isLocked ? '<i data-lucide="lock" class="w-3 h-3"></i> <span>Ativar Edição</span>' : '<i data-lucide="unlock" class="w-3 h-3"></i> <span>Desativar Edição</span>';
+            if (isLocked) lockBtn.classList.remove('btn-active'); else lockBtn.classList.add('btn-active');
+
+            renderSections();
+            lucide.createIcons();
+        }
+
+        function renderSections() {
+            const container = document.getElementById('sections-container');
+            container.innerHTML = '';
+            
+            state.sections.forEach(section => {
+                const secEl = document.createElement('section');
+                secEl.className = 'space-y-12';
+                secEl.innerHTML = `
+                    <header class="space-y-2 border-l-4 border-white pl-6 py-2 relative group">
+                        ${!isLocked && state.sections.length > 1 ? `<button onclick="removeSection('${section.id}')" class="absolute -left-12 top-2 p-2 text-[#888888] hover:text-[#ff4444] opacity-0 group-hover:opacity-100 transition-opacity"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                        <input type="text" value="${section.headline}" onchange="updateSectionField('${section.id}', 'headline', this.value)" ${isLocked ? 'readonly' : ''} class="w-full text-3xl font-black tracking-tighter uppercase text-white placeholder:text-[#1e1e1e]">
+                        <div class="flex items-center gap-6 text-[11px] text-[#888888] uppercase tracking-[2px] font-bold">
+                            <span>CAMPANHA: <input type="text" value="${section.campaign}" onchange="updateSectionField('${section.id}', 'campaign', this.value)" ${isLocked ? 'readonly' : ''} class="w-40 border-none"></span>
+                            <span>DATA: <input type="text" value="${section.date}" onchange="updateSectionField('${section.id}', 'date', this.value)" ${isLocked ? 'readonly' : ''} class="w-24 border-none"></span>
+                        </div>
+                    </header>
+                    <div class="space-y-20">
+                        ${section.creatives.map(c => renderCreative(section, c)).join('')}
+                    </div>
+                `;
+                container.appendChild(secEl);
+            });
+
+            if (!isLocked) {
+                const addBtn = document.createElement('button');
+                addBtn.className = 'w-full py-12 border-2 border-dashed border-[#333333] rounded-xl text-[#888888] hover:text-white hover:border-white hover:bg-[#141414]/50 transition-all flex flex-col items-center gap-3 group';
+                addBtn.onclick = addCampaign;
+                addBtn.innerHTML = `
+                    <div class="w-12 h-12 rounded-full border-2 border-[#333333] flex items-center justify-center group-hover:border-white transition-colors">
+                        <i data-lucide="plus" class="w-6 h-6"></i>
+                    </div>
+                    <span class="text-sm font-black uppercase tracking-[3px]">Adicionar Nova Campanha</span>
+                `;
+                container.appendChild(addBtn);
+            }
+        }
+
+        function renderCreative(section, c) {
+            const diag = getDiagnosis(c.metrics.today);
+            return `
+                <div class="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-10 items-start relative pb-20 border-b border-[#333333]/30 last:border-0 last:pb-0">
+                    <div class="space-y-6">
+                        <div>
+                            <div class="text-[10px] font-extrabold uppercase text-[#888888] tracking-[2px] mb-4 flex justify-between items-center">
+                                Métricas de Performance
+                                ${!isLocked && section.creatives.length > 1 ? `<button onclick="removeCreative('${section.id}', '${c.id}')" class="text-[#888888] hover:text-[#ff4444] lowercase font-medium tracking-normal text-[11px]">remover</button>` : ''}
+                            </div>
+                            <div class="bg-[#141414] border border-[#333333] rounded-lg p-5">
+                                <table class="w-full text-left text-[11px] border-collapse table-fixed">
+                                    <thead>
+                                        <tr class="border-b border-[#333333]">
+                                            <th class="pb-4 text-[#888888] font-bold uppercase tracking-wider w-[80px]">Período</th>
+                                            <th class="pb-4 text-[#888888] font-bold uppercase tracking-wider text-center">Hook<br/><span class="text-[9px] opacity-60 font-medium">(&gt;25%)</span></th>
+                                            <th class="pb-4 text-[#888888] font-bold uppercase tracking-wider text-center">Hold<br/><span class="text-[9px] opacity-60 font-medium">(&gt;6%)</span></th>
+                                            <th class="pb-4 text-[#888888] font-bold uppercase tracking-wider text-center">CTR<br/><span class="text-[9px] opacity-60 font-medium">(&gt;1%)</span></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-[#333333]">
+                                        ${renderMetricRows(section, c)}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] font-extrabold uppercase text-[#888888] tracking-[2px] mb-4">Link do Criativo</div>
+                            <div class="space-y-2">
+                                <input type="text" value="${c.url}" onchange="updateCreativeField('${section.id}', '${c.id}', 'url', this.value)" ${isLocked ? 'readonly' : ''} placeholder="URL..." class="bg-[#1e1e1e] border border-[#333333] rounded w-full px-3 py-2 text-sm">
+                                <button onclick="window.open('${c.url}', '_blank')" class="btn-polish w-full normal-case text-sm h-11 justify-center" ${!c.url ? 'disabled' : ''}>Acessar Criativo</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div>
+                            <div class="text-[10px] font-extrabold uppercase text-[#888888] tracking-[2px] mb-4 flex flex-col sm:flex-row justify-between sm:items-end gap-2">
+                                <div class="space-y-1">
+                                    <div class="flex items-center gap-2">
+                                        <span class="opacity-50">CAMPANHA:</span>
+                                        <input type="text" value="${c.campaignName}" onchange="updateCreativeField('${section.id}', '${c.id}', 'campaignName', this.value)" ${isLocked ? 'readonly' : ''} class="font-black text-white uppercase placeholder:text-[#1e1e1e] border-none" placeholder="CAMPANHA">
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="opacity-50">ANÚNCIO:</span>
+                                        <input type="text" value="${c.name}" onchange="updateCreativeField('${section.id}', '${c.id}', 'name', this.value)" ${isLocked ? 'readonly' : ''} class="font-black text-white uppercase placeholder:text-[#1e1e1e] border-none" placeholder="ANÚNCIO">
+                                    </div>
+                                </div>
+                                <span class="hidden sm:block text-right">Diagnóstico Automático (Hoje)</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-3">
+                                ${renderDiagnosisCards(diag, c.metrics.today)}
+                            </div>
+                        </div>
+                        <div class="flex-1 flex flex-col min-h-[300px]">
+                            <div class="text-[10px] font-extrabold uppercase text-[#888888] tracking-[2px] mb-4">👉 Direcionamento para o audiovisual</div>
+                            ${isLocked 
+                                ? `<div class="flex-1 bg-[#1e1e1e]/30 border border-transparent rounded p-4 text-[13px] leading-relaxed text-[#e0e0e0] whitespace-pre-wrap">${c.customDirection || 'Sem direcionamento definido.'}</div>`
+                                : `<textarea onchange="updateCreativeField('${section.id}', '${c.id}', 'customDirection', this.value)" class="flex-1 bg-[#1e1e1e] border border-[#333333] rounded p-4 text-[13px] leading-relaxed resize-none outline-none focus:border-[#888888]" placeholder="Direcionamento...">${c.customDirection}</textarea>`
+                            }
+                            ${!isLocked ? `<button onclick="restoreGeneration('${section.id}', '${c.id}')" class="mt-2 text-[10px] uppercase font-bold text-[#888888] hover:text-white flex items-center gap-1 transition-colors">↺ Restaurar Sugestão AI</button>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderMetricRows(section, creative) {
+            const labels = { today: 'Hoje', yesterday: 'Ontem', threeDays: '3 dias', sevenDays: '7 dias' };
+            return Object.keys(labels).map(key => `
+                <tr>
+                    <td class="py-2 text-[#888888] font-bold uppercase text-[10px] tracking-wider">${labels[key]}</td>
+                    <td class="py-2 text-center">
+                        <input type="text" value="${creative.metrics[key].hook}" onchange="updateMetric('${section.id}', '${creative.id}', '${key}', 'hook', this.value)" ${isLocked ? 'readonly' : ''} class="metric-input-polish w-full text-center font-black text-[#ffffff] text-sm h-9">
+                    </td>
+                    <td class="py-2 text-center">
+                        <input type="text" value="${creative.metrics[key].hold}" onchange="updateMetric('${section.id}', '${creative.id}', '${key}', 'hold', this.value)" ${isLocked ? 'readonly' : ''} class="metric-input-polish w-full text-center font-black text-[#ffffff] text-sm h-9">
+                    </td>
+                    <td class="py-2 text-center">
+                        <input type="text" value="${creative.metrics[key].ctr}" onchange="updateMetric('${section.id}', '${creative.id}', '${key}', 'ctr', this.value)" ${isLocked ? 'readonly' : ''} class="metric-input-polish w-full text-center font-black text-[#ffffff] text-sm h-9">
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderDiagnosisCards(diag, metrics) {
+            return Object.keys(diag).map(key => {
+                const info = diag[key];
+                const border = info.status.includes('RUIM') ? '#ff4444' : (info.status.includes('ALERTA') ? '#ffcc00' : '#00cc66');
+                const emoji = info.status === 'BOM' ? "🟢" : (info.status === 'ALERTA' ? "🟡" : "🔴");
+                const meta = key === 'hook' ? '25%' : (key === 'hold' ? '6%' : '1%');
+                return `
+                    <div class="bg-[#1e1e1e] border-l-4 p-4 space-y-2" style="border-left-color: ${border}">
+                        <div class="flex justify-between items-center">
+                            <div class="text-[10px] uppercase text-[#888888] font-bold tracking-wider">${key} rate</div>
+                            <div class="text-[9px] uppercase text-[#888888] font-bold">Meta: ${meta}</div>
+                        </div>
+                        <div class="text-xl font-bold text-white">${metrics[key]}</div>
+                        <div class="text-[11px] font-bold" style="color: ${border}">${emoji} ${info.status}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getDiagnosis(m) {
+            const h = parseFloat(m.hook) || 0;
+            const hl = parseFloat(m.hold) || 0;
+            const c = parseFloat(m.ctr) || 0;
+            
+            const check = (val, meta) => {
+                if (val >= meta) return { status: 'BOM' };
+                if (val >= meta * 0.7) return { status: 'ALERTA' };
+                return { status: 'RUIM' };
+            };
+
+            return {
+                hook: check(h, 25),
+                hold: check(hl, 6),
+                ctr: check(c, 1)
+            };
+        }
+
+        function getAutoDirection(m) {
+            const hookVal = parseFloat(m.hook) || 0;
+            const holdVal = parseFloat(m.hold) || 0;
+            const ctrVal = parseFloat(m.ctr) || 0;
+
+            const getStatus = (val, ref) => val >= ref ? 'BOM' : (val >= ref * 0.7 ? 'MEDIANO' : 'RUIM');
+            
+            const statusHook = getStatus(hookVal, 25);
+            const statusHold = getStatus(holdVal, 6);
+            const statusCtr = getStatus(ctrVal, 1);
+
+            let overall = 'RUIM';
+            if (statusHook === 'BOM' && statusHold === 'BOM' && statusCtr === 'BOM') overall = 'BOM';
+            else if (statusHook !== 'RUIM' && statusHold !== 'RUIM') overall = 'MEDIANO';
+
+            return `1. DIAGNÓSTICO GERAL: ${overall}
+Por quê: Hook (${hookVal}%) ${statusHook === 'BOM' ? 'dentro' : 'fora'} da meta (25%). Hold (${holdVal}%) ${statusHold === 'BOM' ? 'dentro' : 'fora'} da meta (6%). CTR (${ctrVal}%) ${statusCtr === 'BOM' ? 'dentro' : 'fora'} da meta (1%).
+
+2. ANÁLISE TÉCNICA (Performance):
+- Gancho (3s): ${statusHook === 'BOM' ? 'Retenção inicial eficiente.' : 'Queda brusca nos primeiros segundos. O impacto visual não conectou.'}
+- Retenção (Hold): ${statusHold === 'BOM' ? 'Narrativa mantém o interesse.' : 'Queda de atenção após o gancho. Falta de quebras de padrão.'}
+- CTR: ${statusCtr === 'BOM' ? 'Conexão forte com a oferta.' : 'Baixa taxa de clique.'}
+
+3. AJUSTES DE EDIÇÃO E AUDIOVISUAL:
+- Cortes: ${statusHold === 'BOM' ? 'Manter ritmo.' : 'Inserir cortes mais frequentes (a cada 2s) e zooms.'}
+- Visual: Priorizar B-roll de fazendas, máquinas ou documentos.
+- Legendas: Usar legendas dinâmicas centralizadas.
+
+4. PLANO DE OTIMIZAÇÃO:
+- ${statusHook === 'RUIM' ? 'Refazer os 3 segundos iniciais.' : 'Manter estrutura de gancho.'}
+- ${statusHold === 'RUIM' ? 'Adicionar elementos visuais para quebrar a monotonia.' : 'Manter ritmo atual.'}
+- ${statusCtr === 'RUIM' ? 'Reforçar o CTA final.' : 'Manter CTA.'}`;
+        }
+
+        // --- Event Handlers ---
+        function updateSectionField(secId, field, val) {
+            const s = state.sections.find(x => x.id === secId);
+            if (s) s[field] = val;
+            persist();
+        }
+
+        function addCampaign() {
+            if (isLocked) return;
+            const newSection = {
+                id: 'section-' + Date.now(),
+                headline: "NOVA CAMPANHA ANALYTICS",
+                campaign: "NOVA CAMPANHA",
+                date: new Date().toLocaleDateString('pt-BR'),
+                creatives: [createCreative(0)]
+            };
+            state.sections.push(newSection);
+            persist();
+            updateAppUI();
+        }
+
+        function removeSection(secId) {
+            if (isLocked) return;
+            if (state.sections.length <= 1) return;
+            if (confirm("Excluir esta campanha inteira?")) {
+                state.sections = state.sections.filter(s => s.id !== secId);
+                persist();
+                updateAppUI();
+            }
+        }
+
+        function addCreativeToSection(secId) {
+            const s = state.sections.find(x => x.id === secId);
+            if (s) {
+                s.creatives.push(createCreative(s.creatives.length));
+                persist();
+                updateAppUI();
+            }
+        }
+
+        function removeCreative(secId, creativeId) {
+            const s = state.sections.find(x => x.id === secId);
+            if (s) {
+                s.creatives = s.creatives.filter(c => String(c.id) !== String(creativeId));
+                persist();
+                updateAppUI();
+            }
+        }
+
+        function updateCreativeField(secId, creativeId, field, val) {
+            const s = state.sections.find(x => x.id === secId);
+            if (s) {
+                const c = s.creatives.find(x => String(x.id) === String(creativeId));
+                if (c) c[field] = val;
+            }
+            persist();
+            updateAppUI();
+        }
+
+        function restoreGeneration(secId, creativeId) {
+            const s = state.sections.find(x => x.id === secId);
+            if (s) {
+                const c = s.creatives.find(x => String(x.id) === String(creativeId));
+                if (c) {
+                    c.customDirection = getAutoDirection(c.metrics.today);
+                }
+            }
+            persist();
+            updateAppUI();
+        }
+
+        function updateMetric(secId, creativeId, period, key, val) {
+            const s = state.sections.find(x => x.id === secId);
+            if (s) {
+                const c = s.creatives.find(x => String(x.id) === String(creativeId));
+                if (c) {
+                    c.metrics[period][key] = val;
+                    if (!c.customDirection || c.customDirection.includes("DIRECIONAMENTO SUGERIDO") || c.customDirection.includes("1. DIAGNÓSTICO GERAL")) {
+                        c.customDirection = getAutoDirection(c.metrics.today);
+                    }
+                }
+            }
+            persist();
+            updateAppUI();
+        }
+
+        function persist() {
+            try {
+                localStorage.setItem('queiroz_data_v2', JSON.stringify(state));
+                const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+                window.history.replaceState(null, "", "#" + encoded);
+            } catch (e) { console.error(e); }
+        }
+
+        function load() {
+            const hash = window.location.hash.substring(1);
+            if (hash) {
+                try {
+                    const cleanHash = decodeURIComponent(hash);
+                    state = JSON.parse(decodeURIComponent(escape(atob(cleanHash))));
+                } catch(e) { }
+            } else {
+                const saved = localStorage.getItem('queiroz_data_v2');
+                if (saved) state = JSON.parse(saved);
+            }
+            
+            // Migration if needed
+            if (!state.sections) {
+                state = {
+                    sections: [
+                        {
+                            id: 'section-1',
+                            headline: state.headline || "OTIMIZAÇÃO",
+                            campaign: state.campaign || "PADRÃO",
+                            date: state.date || "29/04/2026",
+                            creatives: state.creatives || []
+                        }
+                    ]
+                };
+            }
+            updateAppUI();
+        }
+
+        function closeModal() {
+            document.getElementById('passwordModal').classList.add('hidden');
+            document.getElementById('passwordInput').value = '';
+        }
+
+        function copyShareLink() {
+            navigator.clipboard.writeText(window.location.href);
+            alert("Link copiado!");
+        }
+
+        load();
+    </script>
+</body>
+</html>
